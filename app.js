@@ -177,6 +177,19 @@ function lataLibre() {
 }
 asegurarLatas();
 
+// Los colores de la lata de un hábito; se usan también en su casilla y en su barra
+function coloresLata(habito) {
+  const n = (Number.isInteger(habito.flor) ? habito.flor : 0) % COLORES_LATA.length;
+  return COLORES_LATA[n];
+}
+
+// Pone en el elemento --lata y --lata-sombra para que el CSS pinte con los colores de la lata
+function ponerColorLata(el, habito) {
+  const c = coloresLata(habito);
+  el.style.setProperty("--lata", c.B);
+  el.style.setProperty("--lata-sombra", c.D);
+}
+
 function crearLata(habito) {
   const n = (Number.isInteger(habito.flor) ? habito.flor : 0) % COLORES_LATA.length;
   const lata = document.createElement("span");
@@ -482,6 +495,7 @@ function pintarCalendario() {
     const celda = document.createElement("div");
     celda.className = "celda";
     if (clave === claveFecha(hoy)) celda.classList.add("hoy");
+    if (clave > claveFecha(hoy)) celda.classList.add("futuro");
     if (clave === diaSeleccionado) celda.classList.add("seleccionado");
 
     // Número del día (+ tarta si hay cumpleaños)
@@ -519,8 +533,8 @@ function pintarCalendario() {
 function pintarPanel() {
   const [a, m, d] = diaSeleccionado.split("-").map(Number);
   const fecha = new Date(a, m - 1, d);
-  document.getElementById("titulo-dia").textContent =
-    fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  const textoFecha = fecha.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("titulo-dia").textContent = textoFecha[0].toUpperCase() + textoFecha.slice(1);
 
   // Hábitos con checkbox
   const lista = document.getElementById("lista-habitos");
@@ -535,8 +549,7 @@ function pintarPanel() {
     check.type = "checkbox";
     check.checked = hechos.includes(h.id);
     check.disabled = !editable;
-    check.style.accentColor = h.color;
-    check.style.setProperty("--color", h.color);
+    ponerColorLata(check, h);
     check.addEventListener("change", () => alternarHabito(h.id));
     label.append(check, `${h.emoji} ${h.nombre}`);
 
@@ -702,13 +715,23 @@ function pintarEstadisticas() {
     barra.className = "barra";
     const relleno = document.createElement("div");
     relleno.style.width = `${pct}%`;
-    relleno.style.background = h.color;
+    ponerColorLata(relleno, h);
     barra.appendChild(relleno);
 
-    const detalle = document.createElement("p");
+    const detalle = document.createElement("div");
     detalle.className = "stat-detalle";
-    detalle.textContent =
-      `${hechos} de ${contados} días · 🔥 racha ${rachaActual(h.id, claveHoy)} · 🏆 mejor ${mejorRacha(h.id)}`;
+    const racha = rachaActual(h.id, claveHoy);
+    const mejor = mejorRacha(h.id);
+    [
+      [`${hechos} de ${contados} días`, `Hecho ${hechos} de ${contados} días este mes`],
+      [`🔥 ${racha}`, `Racha actual: ${racha} días seguidos`],
+      [`🏆 ${mejor}`, `Mejor racha: ${mejor} días seguidos`],
+    ].forEach(([texto, titulo]) => {
+      const trozo = document.createElement("span");
+      trozo.textContent = texto;
+      trozo.title = titulo;
+      detalle.appendChild(trozo);
+    });
 
     tarjeta.append(cabecera, barra, detalle);
     lista.appendChild(tarjeta);
@@ -744,12 +767,17 @@ function pintarGestionHabitos() {
       cambiarHabito();
     });
 
-    const color = document.createElement("input");
-    color.type = "color";
-    color.value = h.color;
-    color.setAttribute("aria-label", "Color");
-    color.addEventListener("input", () => {
-      h.color = color.value;
+    // Botón con la lata del hábito: al pulsarlo pasa a la siguiente (blanca, rosa, naranja)
+    const lata = document.createElement("button");
+    lata.type = "button";
+    lata.className = "btn-secundario btn-lata";
+    const nombreLata = coloresLata(h).nombre;
+    lata.title = `Lata ${nombreLata} (pulsa para cambiarla)`;
+    lata.setAttribute("aria-label", `Lata ${nombreLata}, pulsa para cambiarla`);
+    lata.appendChild(crearLata(h));
+    lata.addEventListener("click", () => {
+      h.flor = ((Number.isInteger(h.flor) ? h.flor : 0) + 1) % COLORES_LATA.length;
+      h.color = coloresLata(h).B;
       cambiarHabito();
     });
 
@@ -760,7 +788,7 @@ function pintarGestionHabitos() {
     borrar.title = "Borrar hábito";
     borrar.addEventListener("click", () => borrarHabito(h));
 
-    fila.append(emoji, nombre, color, borrar);
+    fila.append(emoji, nombre, lata, borrar);
     contenedor.appendChild(fila);
   });
 }
@@ -850,9 +878,11 @@ document.getElementById("form-habito").addEventListener("submit", e => {
     id: "h" + Date.now(),
     nombre,
     emoji: primerEmoji(document.getElementById("habito-emoji").value) || "✅",
-    color: document.getElementById("habito-color").value,
     flor: lataLibre(),
   });
+  // El color sigue guardándose (por compatibilidad con copias antiguas), igual al de su lata
+  const nuevo = datos.habitos[datos.habitos.length - 1];
+  nuevo.color = coloresLata(nuevo).B;
   e.target.reset();
   guardar();
   pintarTodo();

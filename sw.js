@@ -2,7 +2,7 @@
 // SERVICE WORKER: hace que la app funcione sin internet
 // Cambia VERSION cada vez que modifiques archivos para que se actualice
 // =====================================================
-const VERSION = "v22";
+const VERSION = "v23";
 const CACHE = `mi-calendario-${VERSION}`;
 
 const ARCHIVOS = [

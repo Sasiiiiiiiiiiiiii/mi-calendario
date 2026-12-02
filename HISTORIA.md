@@ -18,6 +18,7 @@ publicada en GitHub en *Releases*. Mientras la app estaba a medias se usó `0.x`
 | **v0.5** | 5 nov 2026 | Amigos por código o enlace de invitación |
 | **v0.5.1** | 13 nov 2026 | Aviso cuando el enlace del correo ya no vale |
 | **v1.0** | 19 nov 2026 | Ranking semanal con amigos, a prueba de trampas |
+| **v1.1** | 2 dic 2026 | Repaso del estilo: colores de las latas, mejor en el móvil |
 
 Para ver cómo era la app en una versión: `git checkout v0.3` (y `git checkout main`
 para volver).
@@ -154,6 +155,25 @@ Antes de subirlo se probó con una base de datos de mentira con 7 usuarios (15
 comprobaciones) y la app en Firefox y en el móvil (28 comprobaciones).
 
 Commit: `270ad5c`.
+
+---
+
+## v1.1 · Repaso del estilo (2 de diciembre)
+
+Un repaso con ojos de diseñador, sin cambiar el huerto pixel:
+
+- Cada hábito usa **el color de su lata** (blanca, rosa o naranja) en todas partes: en la
+  casilla, en la barra de las estadísticas y en el editor, donde el selector de color pasa
+  a ser un botón con la lata que cambia al pulsarlo.
+- En el **móvil**, el panel para marcar los hábitos va justo debajo del calendario; las
+  estadísticas, al final.
+- El **marcador** es una sola franja: los puntos de la semana en grande y mes, año y total
+  en pequeño.
+- Los **días que aún no han llegado** salen hundidos y sin tierra.
+- Arreglos pequeños: "2 de diciembre" sin la "De" en mayúscula, el título del mes con
+  contorno para leerse encima del sol y las estadísticas sin líneas partidas.
+
+Probado en PC, móvil y tema claro (11 comprobaciones).
 
 ---
 

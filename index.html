@@ -26,7 +26,7 @@
 
   <main>
     <!-- Columna izquierda: el calendario -->
-    <section>
+    <section class="col-calendario">
       <!-- Aviso: toca hacer copia de seguridad -->
       <div id="aviso-copia" class="aviso-copia" hidden>
         <span id="texto-aviso-copia"></span>
@@ -36,10 +36,15 @@
 
       <!-- Marcador de puntos -->
       <div class="marcador">
-        <div class="stat"><span class="stat-valor" id="pts-semana">0</span><span class="stat-nombre">Esta semana</span></div>
-        <div class="stat"><span class="stat-valor" id="pts-mes">0</span><span class="stat-nombre">Este mes</span></div>
-        <div class="stat"><span class="stat-valor" id="pts-anio">0</span><span class="stat-nombre">Este año</span></div>
-        <div class="stat"><span class="stat-valor" id="pts-total">0</span><span class="stat-nombre">Total</span></div>
+        <div class="marcador-semana">
+          <span class="stat-valor" id="pts-semana">0</span>
+          <span class="stat-nombre">puntos esta semana</span>
+        </div>
+        <dl class="marcador-resto">
+          <div><dt>Mes</dt><dd id="pts-mes">0</dd></div>
+          <div><dt>Año</dt><dd id="pts-anio">0</dd></div>
+          <div><dt>Total</dt><dd id="pts-total">0</dd></div>
+        </dl>
       </div>
 
       <div class="dias-semana">
@@ -48,12 +53,6 @@
       </div>
       <div id="calendario" class="calendario"></div>
       <button id="btn-hoy" class="btn-secundario">Ir a hoy</button>
-
-      <!-- Estadísticas del mes que estamos viendo -->
-      <div class="estadisticas">
-        <h3>📊 Estadísticas · <span id="titulo-stats"></span></h3>
-        <div id="lista-stats" class="lista-stats"></div>
-      </div>
     </section>
 
     <!-- Columna derecha: detalle del día seleccionado -->
@@ -83,7 +82,6 @@
         <form id="form-habito" class="form-fila">
           <input id="habito-emoji" placeholder="🙂" class="input-emoji">
           <input id="habito-nombre" placeholder="Ej: Leer" required>
-          <input id="habito-color" type="color" value="#9b59b6">
           <button type="submit">Añadir</button>
         </form>
       </details>
@@ -150,6 +148,12 @@
         <p id="estado-ranking" class="aviso"></p>
       </details>
     </aside>
+
+    <!-- Estadísticas del mes que estamos viendo (en el móvil van después del panel del día) -->
+    <section class="estadisticas">
+      <h3>📊 Estadísticas · <span id="titulo-stats"></span></h3>
+      <div id="lista-stats" class="lista-stats"></div>
+    </section>
   </main>
 
   <script src="app.js"></script>

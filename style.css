@@ -172,7 +172,13 @@ header h1 {
   line-height: 1;
   letter-spacing: 1px;
   color: var(--acento);
-  text-shadow: var(--px) var(--px) 0 var(--borde);
+  /* Contorno de píxel alrededor de cada letra + sombra: así se lee aunque pase el sol por detrás */
+  text-shadow:
+    0 calc(var(--px) * -1) 0 var(--borde),
+    var(--px) 0 0 var(--borde),
+    0 var(--px) 0 var(--borde),
+    calc(var(--px) * -1) 0 0 var(--borde),
+    calc(var(--px) * 2) calc(var(--px) * 2) 0 var(--borde);
 }
 
 header button {
@@ -226,7 +232,10 @@ button:active {
 main {
   display: grid;
   grid-template-columns: 2fr 1fr;
-  gap: 2rem;
+  /* El panel ocupa las dos filas; si es más alto, lo que sobra va a la fila de estadísticas */
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "calendario panel" "stats panel";
+  gap: 1.8rem 2rem;
   max-width: 1150px;
   margin: 0 auto;
   padding: 0 1rem 2.5rem;
@@ -234,38 +243,54 @@ main {
 
 /* Sin esto, los formularios de dentro ensanchan la columna y en el móvil se sale de la pantalla */
 main > * { min-width: 0; }
+.col-calendario { grid-area: calendario; }
+#panel-dia { grid-area: panel; }
+.estadisticas { grid-area: stats; align-self: start; }
 
-/* ---------- Marcador de puntos ---------- */
+/* ---------- Marcador de puntos ----------
+   Una sola franja: los puntos de la semana grandes (lo que cuenta para el ranking)
+   y mes, año y total pequeños al lado. */
 .marcador {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  margin-bottom: 1.6rem;
-}
-
-.stat {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 0.6rem 0.5rem 0.7rem;
+  gap: 1.2rem;
+  padding: 0.7rem 1.2rem;
+  margin-bottom: 1.6rem;
   background: var(--tarjeta);
   box-shadow: var(--marco), var(--bisel), var(--sombra);
 }
 
+.marcador-semana { display: flex; align-items: baseline; gap: 0.6rem; }
+
 .stat-valor {
-  font-size: 2.6rem;
+  font-size: 3rem;
   line-height: 1;
   color: var(--acento);
   text-shadow: var(--px) var(--px) 0 var(--borde);
 }
 
-.stat-nombre {
-  margin-top: 4px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--suave);
+.stat-nombre { font-weight: 600; color: var(--suave); }
+
+.marcador-resto {
+  display: flex;
+  margin: 0 0 0 auto;
+}
+.marcador-resto div {
+  padding: 0 1rem;
+  text-align: center;
+  /* Separador de puntos cuadrados, como las líneas del panel */
+  background-image: linear-gradient(var(--suave) 50%, transparent 50%);
+  background-size: 3px 8px;
+  background-repeat: repeat-y;
+}
+.marcador-resto div:last-child { padding-right: 0; }
+.marcador-resto dt { font-size: 0.85rem; color: var(--suave); }
+.marcador-resto dd {
+  margin: 0;
+  font-family: "Jersey 10", "Pixelify Sans", monospace;
+  font-size: 1.7rem;
+  line-height: 1.1;
+  color: var(--acento-texto);
 }
 
 /* ---------- Calendario ---------- */
@@ -315,6 +340,21 @@ main > * { min-width: 0; }
   box-shadow: var(--marco), var(--bisel),
     calc(var(--px) * 3) calc(var(--px) * 3) 0 0 var(--sombra-color);
 }
+
+/* Los días que aún no han llegado: hueco hundido, sin tierra (todavía no hay nada plantado) */
+.celda.futuro {
+  background: var(--rejilla);
+  box-shadow: var(--marco), var(--hundido);
+  --borde: var(--oscuro);
+}
+.celda.futuro .numero { color: var(--suave); }
+.celda.futuro::after { content: none; }
+.celda.futuro:hover {
+  background: var(--tarjeta);
+  transform: none;
+  box-shadow: var(--marco), var(--hundido);
+}
+.celda.futuro.seleccionado { --borde: var(--acento-2); }
 
 .celda.vacia {
   background: transparent;
@@ -381,7 +421,6 @@ aside h2 {
   margin: 0 0 0.6rem;
   font-size: 2.1rem;
   line-height: 1;
-  text-transform: capitalize;
   color: var(--texto);
 }
 
@@ -435,9 +474,13 @@ aside h3::before, .estadisticas h3::before {
   background: var(--tarjeta);
   box-shadow: var(--marco), var(--hundido);
 }
+/* Marcada: el color de la lata y un píxel oscuro en el centro, para que la lata blanca
+   también se distinga de una casilla vacía en el tema claro */
 .habito input:checked {
-  background: var(--color, var(--acento));
-  box-shadow: var(--marco), inset 4px 4px 0 0 rgba(255, 255, 255, 0.35);
+  background:
+    linear-gradient(var(--borde), var(--borde)) center / 6px 6px no-repeat,
+    var(--lata, var(--acento));
+  box-shadow: var(--marco), inset -4px -4px 0 0 var(--lata-sombra, rgba(0, 0, 0, 0.25));
 }
 .habito input:focus-visible { outline: 2px dashed var(--acento); outline-offset: 5px; }
 .habito.bloqueado { opacity: 0.5; cursor: not-allowed; }
@@ -520,17 +563,11 @@ input:focus, textarea:focus, select:focus {
 
 input::placeholder, textarea::placeholder { color: var(--suave); }
 
-input[type="color"] {
-  padding: 3px;
-  width: 42px;
-  height: 38px;
-  cursor: pointer;
-}
-input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
-input[type="color"]::-webkit-color-swatch { border: none; border-radius: 0; }
-input[type="color"]::-moz-color-swatch { border: none; border-radius: 0; }
+/* Botón con la lata del hábito (al pulsarlo cambia de lata) */
+.btn-lata { padding: 0.3rem 0.7rem; line-height: 0; }
+.btn-lata .lata { width: 16px; }
 
-.form-fila input:not([type="color"]) { flex: 1; min-width: 0; }
+.form-fila input { flex: 1; min-width: 0; }
 .input-emoji { flex: 0 0 3.2rem !important; text-align: center; }
 
 select option { background: var(--fondo); color: var(--texto); }
@@ -572,7 +609,7 @@ summary { cursor: pointer; color: var(--acento-texto); font-weight: 700; }
 .aviso-copia span { flex: 1; min-width: 12rem; }
 
 /* ---------- Estadísticas ---------- */
-.estadisticas { margin-top: 1.8rem; }
+.estadisticas h3 { margin-top: 0; }
 
 .lista-stats {
   display: grid;
@@ -609,7 +646,14 @@ summary { cursor: pointer; color: var(--acento-texto); font-weight: 700; }
   background: var(--fondo);
   box-shadow: var(--marco);
 }
-.barra > div { height: 100%; transition: width 0.3s steps(6); }
+.barra > div {
+  height: 100%;
+  background: var(--lata, var(--acento));
+  box-shadow:
+    inset 0 -4px 0 0 var(--lata-sombra, rgba(0, 0, 0, 0.25)),
+    inset 0 0 0 1px var(--lata-sombra, rgba(0, 0, 0, 0.25));
+  transition: width 0.3s steps(6);
+}
 .barra::after {
   content: "";
   position: absolute;
@@ -617,11 +661,23 @@ summary { cursor: pointer; color: var(--acento-texto); font-weight: 700; }
   background: repeating-linear-gradient(90deg, transparent 0 10px, var(--fondo) 10px 13px);
 }
 
-.stat-detalle { margin: 0; font-size: 0.9rem; color: var(--suave); }
+.stat-detalle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  font-size: 0.9rem;
+  color: var(--suave);
+}
+.stat-detalle span { white-space: nowrap; }
+.stat-detalle span:first-child { margin-right: auto; }
 
 /* ---------- Móvil ---------- */
 @media (max-width: 750px) {
-  main { grid-template-columns: 1fr; }
+  main {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas: "calendario" "panel" "stats";
+  }
   aside { position: static; }
   .dias-semana, .calendario { gap: 8px; }
   .dias-semana span { font-size: 0.7rem; letter-spacing: 0; }
@@ -634,7 +690,13 @@ summary { cursor: pointer; color: var(--acento-texto); font-weight: 700; }
   .numero { font-size: 1.15rem; min-width: 22px; height: 22px; }
   header { gap: 1rem; height: 140px; padding-top: 1.1rem; }
   header h1 { font-size: 2.2rem; min-width: 0; }
-  .marcador { grid-template-columns: repeat(2, 1fr); }
-  .stat-valor { font-size: 2.2rem; }
+  .marcador { gap: 0.8rem; padding: 0.6rem 0.9rem; }
+  .marcador-semana { flex-direction: column; gap: 0; }
+  .stat-valor { font-size: 2.4rem; }
+  .stat-nombre { font-size: 0.8rem; }
+  .marcador-resto div { padding: 0 0.6rem; }
+  .marcador-resto dt { font-size: 0.75rem; white-space: nowrap; }
+  .stat-nombre { white-space: nowrap; }
+  .marcador-resto dd { font-size: 1.4rem; }
   .pts-celda { display: none; }
 }
