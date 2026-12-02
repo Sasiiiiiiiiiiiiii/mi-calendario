@@ -19,6 +19,7 @@ publicada en GitHub en *Releases*. Mientras la app estaba a medias se usó `0.x`
 | **v0.5.1** | 13 nov 2026 | Aviso cuando el enlace del correo ya no vale |
 | **v1.0** | 19 nov 2026 | Ranking semanal con amigos, a prueba de trampas |
 | **v1.1** | 2 dic 2026 | Repaso del estilo: colores de las latas, mejor en el móvil |
+| **v1.1.1** | 2 dic 2026 | Arreglo: la página ya no mezcla archivos nuevos y viejos al actualizarse |
 
 Para ver cómo era la app en una versión: `git checkout v0.3` (y `git checkout main`
 para volver).
@@ -174,6 +175,13 @@ Un repaso con ojos de diseñador, sin cambiar el huerto pixel:
   contorno para leerse encima del sol y las estadísticas sin líneas partidas.
 
 Probado en PC, móvil y tema claro (11 comprobaciones).
+
+### v1.1.1 · Arreglo al actualizar (2 de diciembre)
+
+Nada más subir la v1.1, en el navegador salía el HTML nuevo con el CSS viejo (el
+marcador sin estilo). GitHub Pages tarda un poco en servir los archivos nuevos, y el
+service worker guardó justo entonces una mezcla. Ahora el CSS y el JS llevan la versión
+en la dirección (`style.css?v24`), así que el HTML nuevo siempre pide los suyos.
 
 ---
 

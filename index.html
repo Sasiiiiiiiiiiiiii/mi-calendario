@@ -13,7 +13,8 @@
   <meta name="apple-mobile-web-app-title" content="Calendario">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="style.css">
+  <!-- ?v24 = VERSION de sw.js: así el HTML nuevo siempre pide el CSS y el JS nuevos -->
+  <link rel="stylesheet" href="style.css?v24">
 </head>
 <body>
   <header>
@@ -156,10 +157,10 @@
     </section>
   </main>
 
-  <script src="app.js"></script>
-  <script src="vendor/supabase.js"></script>
-  <script src="nube.js"></script>
-  <script src="amigos.js"></script>
-  <script src="ranking.js"></script>
+  <script src="app.js?v24"></script>
+  <script src="vendor/supabase.js?v24"></script>
+  <script src="nube.js?v24"></script>
+  <script src="amigos.js?v24"></script>
+  <script src="ranking.js?v24"></script>
 </body>
 </html>

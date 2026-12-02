@@ -1,19 +1,22 @@
 // =====================================================
 // SERVICE WORKER: hace que la app funcione sin internet
-// Cambia VERSION cada vez que modifiques archivos para que se actualice
+// Cambia VERSION cada vez que modifiques archivos para que se actualice,
+// y pon el mismo número en los ?v de index.html (style.css?v24, app.js?v24...)
 // =====================================================
-const VERSION = "v23";
+const VERSION = "v24";
 const CACHE = `mi-calendario-${VERSION}`;
 
 const ARCHIVOS = [
   "./",
   "./index.html",
-  "./style.css",
-  "./app.js",
-  "./nube.js",
-  "./amigos.js",
-  "./ranking.js",
-  "./vendor/supabase.js",
+  // El CSS y el JS llevan la versión en la dirección: si GitHub Pages aún sirve un
+  // archivo viejo, el HTML nuevo no puede quedarse con él (pasó al subir la v1.1)
+  `./style.css?${VERSION}`,
+  `./app.js?${VERSION}`,
+  `./nube.js?${VERSION}`,
+  `./amigos.js?${VERSION}`,
+  `./ranking.js?${VERSION}`,
+  `./vendor/supabase.js?${VERSION}`,
   "./manifest.json",
   "./iconos/icono.svg",
   "./iconos/icono-192.png",

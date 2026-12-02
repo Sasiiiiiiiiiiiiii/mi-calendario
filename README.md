@@ -56,7 +56,7 @@ y abre http://localhost:8000 (el service worker necesita servirse desde un servi
 
 ## Al cambiar algo
 
-Sube el número de `VERSION` en `sw.js` (por ejemplo `v11` → `v12`) cada vez que cambies archivos, para que las apps ya instaladas descarguen la versión nueva.
+Sube el número de `VERSION` en `sw.js` (por ejemplo `v11` → `v12`) cada vez que cambies archivos, para que las apps ya instaladas descarguen la versión nueva. Pon también el mismo número en los `?v` de `index.html` (`style.css?v12`, `app.js?v12`…): así el HTML nuevo nunca se queda con un CSS o JS viejo.
 
 ## Al cambiar los puntos
 
